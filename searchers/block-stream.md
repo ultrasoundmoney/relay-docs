@@ -92,7 +92,8 @@ while True:
     "parentBeaconRoot": "0x7c180087232bdf08e588c8b7931878cee439d99568e4334bcc4dcf07c7b5a78d",
     "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
     "nonce": "0x0000000000000000",
-    "difficulty": "0x0"
+    "difficulty": "0x0",
+    "requestsHash": "0xe3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "rawTxs": [
     "AvkDzAGDFFrRhOukKK+FAQ/XkYeDB6EilJjD0xg8S4plBhStF5oamL4KjWuOgLikScNsBwAAAAAA...",

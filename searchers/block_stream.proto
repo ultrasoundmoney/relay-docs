@@ -34,6 +34,7 @@ message BlockHeader {
   string sha3_uncles = 16;
   string nonce = 17;
   string difficulty = 18;
+  string requests_hash = 19;
 }
 
 message Withdrawal {
