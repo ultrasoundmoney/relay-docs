@@ -81,12 +81,14 @@ If you see the below error it means that your builder is currently not whitelist
 ```json
 {
   "code": 400,
-  "message": "received v3 submission from builder without header_submissions enabled"
+  "message": "v3 submissions not enabled for this builder"
 }
 ```
 
 \
-If the payload retrieval from the builder supplied URL fails, the builder is demoted. V3 submissions from pessimistic builders will be rejected and receive the following HTTP 400 response:
+If the payload retrieval from the builder supplied URL fails, header submissions are switched off for all of your keys and you receive the error above until they are switched back on. This is separate from optimistic status: it holds back no collateral and your keys stay optimistic for V1 submissions. See [header submissions and bid adjustments](optimistic-relaying-builder-guide.md#header-submissions-and-bid-adjustments) for how they are switched back on.
+
+V3 submissions from a pessimistic key, for example one that sent a bad optimistic bid (see [when an optimistic bid is bad](optimistic-relaying-builder-guide.md#when-an-optimistic-bid-is-bad)), will be rejected and receive the following HTTP 400 response:
 
 ```json
 {
@@ -106,7 +108,7 @@ In some cases, we may be temporarily unable to verify a builder's optimistic/v3 
 }
 ```
 
-Another rejection case is if the value of the submission exceeds builder collateral. In these cases the response will be:
+Another rejection case is if the value of the submission exceeds what is available on the key's collateral, i.e. the collateral minus anything held back for bad bids. In these cases the response will be:
 
 ```json
 {
