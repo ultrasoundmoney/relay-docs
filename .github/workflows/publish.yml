@@ -1,0 +1,23 @@
+# On every push to main it asks the sites repo to rebuild and deploy, so a
+# markdown edit on GitHub is live in about a minute.
+#
+# Needs a secret SITES_DISPATCH_TOKEN: a fine-grained PAT (or GitHub App
+# token) with "Contents: read and write" on the sites repo only.
+name: publish
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask sites to rebuild
+        env:
+          GH_TOKEN: ${{ secrets.SITES_DISPATCH_TOKEN }}
+        run: |
+          gh api repos/ultrasoundmoney/sites/dispatches \
+            -f event_type=docs-updated \
+            -f "client_payload[repo]=${{ github.repository }}" \
+            -f "client_payload[sha]=${{ github.sha }}"
