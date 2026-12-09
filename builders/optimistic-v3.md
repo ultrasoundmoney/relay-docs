@@ -1,6 +1,6 @@
 # Optimistic v3
 
-NOTE: this API is still being tested and is subject to change.
+NOTE: V3 header submissions are off by default. For most builders we recommend [dehydrated submissions](builder-getting-started.md), ideally [v2 over TCP](tcp-submissions.md), which cut bandwidth without the relay depending on your gateway at `getPayload` time. If you want to use V3, that's fine: talk to us and we'll switch it on for you. This API is subject to change.
 
 This document describes the Ultra Sound relay V3 submission endpoint, which includes adjustments. For a description of vanilla V3 submissions, see [here](https://ethresear.ch/t/introduction-to-optimistic-v3-relays/22066). Like vanilla V3 submissions, these are only available for optimistic/collateralized builders. Unlike for our V1 submissions, submission adjustability is not optional. This is done to cover the extra operational expense of a builder dependency in the critical path, and to enable value-only bid updates in the future.
 
@@ -75,8 +75,8 @@ The endpoint is `/relay/v3/builder/headers` and it's available on our Hoodi rela
 
 ## Error responses
 
-V3 Submissions are available only for whitelisted builders who have shown that they can reliably deliver the corresponding payload in time. \
-If you see the below error it means that your builder is currently not whitelisted for v3. You'll need to contact the ultrasound team to change that:
+V3 submissions are available only for builders we have switched them on for. \
+If you see the below error, header submissions are not on for your builder, either because we haven't switched them on or because they were switched off after a failed payload fetch (see below). Contact us to have them switched on, or after a failed fetch use the button in the alert:
 
 ```json
 {

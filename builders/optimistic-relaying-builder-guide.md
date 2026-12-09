@@ -61,7 +61,9 @@ We promote your keys for the first time by hand, after your collateral is posted
 - **Header submissions** are switched off when we cannot fetch the payload for one of your headers.
 - **Bid adjustments** are switched off when an adjusted block of yours turns out to be faulty. Your submissions are still accepted, they are just no longer adjusted.
 
-Either switch goes off for all of your keys at once, and stays off until it is switched back on. Nothing switches it back on automatically, whatever the error was. This is not an optimistic demotion: nothing is held back from your collateral and your keys stay optimistic for full submissions. You get an alert in your Telegram group with a repromote button that switches the feature back on. As with optimistic faults, fix the cause before pressing it. If your group has no button, ask us.
+Either switch goes off for all of your keys at once, and stays off until it is switched back on. Nothing switches it back on automatically, whatever the error was. This is not an optimistic demotion: nothing is held back from your collateral and your keys stay optimistic for full submissions.
+
+You get an alert in your Telegram group shortly after, one per switch, each with its own repromote button. Pressing it switches that feature back on as it was set up before it went off, e.g. a builder whose adjustments are still in testing stays in testing. As with optimistic faults, fix the cause before pressing it. If your group has no button, ask us.
 
 ### On-chain incidents
 
