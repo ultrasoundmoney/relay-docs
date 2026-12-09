@@ -6,7 +6,7 @@ An onboarding guide for builders interested in low-latency optimistic relaying w
 
 1. Share with us over Telegram or Discord the list of builder pubkeys you want promoted for optimistic relaying. We will manually review recent bid submissions from those pubkeys to ensure a low historical rate of bad bids. A bad bid is one with an invalid block or an insufficient payment to the proposer.
 2. Post stETH collateral to `relay.ultrasound.eth` and share the transaction details with us. The transaction sender must be an address publicly associated with one of your builder pubkeys, ideally your primary fee recipient address.
-3. The relay will automatically demote you for submitting a single bad bid to the relay. You will only be re-promoted after the underlying reason for submitting a bad bid is addressed.
+3. Each optimistic key sits under one collateral. A bad bid makes the key that sent it pessimistic at once and holds back the bid's value from that collateral. Your other keys stay optimistic. You get an alert in your Telegram group, and once the cause is fixed the repromote button in that alert makes the collateral's keys optimistic again.
 4. A bad bid that wins the auction and is signed by the proposer will cause an on-chain incident, i.e. a missed slot or an insufficient proposer payment. We expect you to directly compensate the proposer per [missed slot reimbursement](../proposers/missed-slot-reimbursement.md) — the bid value plus the estimated missed CL proposer reward — within 48 hours and send us the transaction details.
 5. Without receiving proof the proposer was compensated within 48 hours we may use your collateral to compensate the proposer ourselves.
 
@@ -14,42 +14,56 @@ An onboarding guide for builders interested in low-latency optimistic relaying w
 
 This document outlines key aspects of optimistic relaying with the Ultra Sound relay. Optimistic relaying allows builders to significantly reduce the latency of their bid submissions through asynchronous simulation. For more detail see [the proposal](https://github.com/michaelneuder/opt-relay-docs/blob/main/proposal.md), [the implementation](https://github.com/flashbots/mev-boost-relay/pull/285), and the discussion in [MEV community call #0](https://collective.flashbots.net/t/mev-boost-community-call-0-23-feb-2023/1348).
 
-### Optimistic logic
-
-The optimistic relay implementation adds three DB fields to every builder pubkey:
-
-1. `is_optimistic`: This boolean, which defaults to `false`, indicates whether or not the pubkey is eligible for optimistic relaying. Promoting a builder pubkey for optimistic relaying is a manual process. When a builder submits a bad bid `is_optimistic` is reset to `false` before moving to the next slot, with demotion details recorded in the relay DB.
-2. `collateral`: This integer reflects the collateral value in wei backstopping the value of optimistic bids. That is, optimistic relaying happens when `is_optimistic` is `true` and `collateral` is at least as large as the bid value.
-3. `builder_id`: This string is used to share collateral across multiple pubkeys. The demotion of a pubkey will result in the simultaneous demotion of all pubkeys sharing the same builder ID.
-
-Consider the example below:
-
-```
- builder_pubkey | is_optimistic | collateral         | builder_id
-----------------+---------------+--------------------+------------------
- 0xaaaaaa...    | true          | 990000000000000000 | mike
- 0xbbbbbb...    | true          | 990000000000000000 | mike
- 0xcccccc...    | false         | 990000000000000000 | flashbots
- 0xdddddd...    | false         |                  0 | bloxroute
-```
-
-Pubkeys `0xaaaaaa` and `0xbbbbbb` share the same builder ID `mike` and collateral of 0.99 ETH. (0.99 ETH would be assuming 1 ETH collateral minus a 0.01 ETH reserve toward the CL-rewards component of a potential [reimbursement](../proposers/missed-slot-reimbursement.md).) Since `is_optimistic` is `true` any bid with a value less than or equal to 0.99 ETH will be relayed optimistically. A larger bid, e.g. with 10 ETH of value, will not be relayed optimistically. If either pubkey submits an invalid bid both pubkeys will be demoted before the next slot.
-
-Pubkey `0xcccccc` also has 0.99 ETH of collateral but `is_optimistic` is `false` so their bids will not be relayed optimistically. Builder `0xdddddd` has no collateral so their bids will also not be relayed optimistically.
-
 ### Collateral
 
 Collateral for optimistic relaying must be posted to `relay.ultrasound.eth` from an address publicly associated with one of your builder pubkeys, ideally your primary fee recipient address. The stETH reward paid by Lido is kept by Ultra Sound to fund the relay. If you prefer to send ETH, we reserve the right to stake and return your collateral 1:1, as stETH. Please contact us if you wish to stop optimistic relaying and have your collateral returned.
 
-### Builder ID
+### Collateral and keys
 
-For collateral efficiency you may reuse the same piece of collateral for multiple builder pubkeys. Let us know which pubkeys you want to share a builder ID. The demotion of a pubkey will result in the demotion of all pubkeys sharing the same builder ID.
+Every key that is relayed optimistically sits under exactly one collateral. A collateral can back a single key or many. You tell us which keys go under which collateral, and you can have more than one collateral with us.
 
-### Promotions and demotions
+Keys under the same collateral share it. A bid is relayed optimistically when its key is optimistic and its value is at most what is available on the key's collateral: the collateral minus anything held back for bad bids (see below). A larger full submission is not rejected; it is simulated before it enters the auction, like any bid from a pessimistic key. A larger V3 header submission is refused.
 
-We will manually promote your pubkeys by setting `is_optimistic` to `true` after collateral is posted and you have indicated readiness for optimistic relaying. For transparency we intend to publicly disclose `is_optimistic`, `collateral`, `builder_id` for every pubkey.
+Consider a builder with two collaterals:
 
-When a bad bid is submitted, even if the bid does not get signed by the proposer, the demotion logic resets `is_optimistic` to `false` before the next slot. Only after the root cause of a demotion is understood and fixed can we manually reset `is_optimistic` to `true`.
+```
+collateral A: 1 ETH   keys 0xaaaa…, 0xbbbb…
+collateral B: 1 ETH   key  0xcccc…
+```
+
+`0xaaaa` and `0xbbbb` share collateral A, so each can bid optimistically up to 1 ETH. `0xcccc` has collateral B to itself. (1 ETH of collateral would in practice be counted as 0.99 ETH, keeping 0.01 ETH toward the CL-rewards component of a potential [reimbursement](../proposers/missed-slot-reimbursement.md).)
+
+### When an optimistic bid is bad
+
+A bad bid is one whose block turns out to be invalid or to underpay the proposer when we simulate it after accepting it optimistically. When that happens:
+
+- **The key that sent it becomes pessimistic.** On the auction that found the fault this happens before the key's next submission is processed, and our other auctions follow within a slot. Pessimistic means your full submissions from that key are simulated before they count, and V3 header submissions from it are refused (see [Optimistic v3](optimistic-v3.md)).
+- **The bid's value is held back from the collateral.** For each slot with bad bids, the largest bad bid of that slot is held back; held amounts of different slots add up. What is held back stays held until the collateral is repromoted.
+- **Your other keys carry on.** Other keys under the same collateral stay optimistic, with what is left of the collateral available to them. Keys under your other collaterals are not affected at all.
+- **You get an alert** in your Telegram group with the slot, key, block hash, bid value and the simulation error, and a repromote button. The alert is sent once the slot after the fault has passed, so that further bad bids under the same collateral in that slot are folded into the same alert.
+
+In the example above, if `0xaaaa` sends a bad 0.4 ETH bid, `0xaaaa` turns pessimistic, `0xbbbb` stays optimistic for bids up to 0.6 ETH, and `0xcccc` keeps bidding optimistically up to 1 ETH as before.
+
+Previously one bad bid demoted every key sharing the builder's collateral. A single malfunctioning key now costs much less: only that key loses optimistic status, and only the value of its bad bids is held back.
+
+Some simulation errors point to a problem on our side rather than yours. For those the key is made pessimistic and the value held back in the same way, but you are not alerted straight away. Once the slot has settled we check whether it was missed. If it was not, the fault is cleared and the key is optimistic again within about a slot, with nothing for you to do. If it was, it is treated as a normal bad bid and you get the alert.
+
+### Getting back to optimistic
+
+Find and fix what caused the bad bid first. Then press the repromote button in the alert. This repromotes the collateral: every key under it is optimistic again and nothing is held back from it any more. A button works once and expires after 7 days; if it has expired, or your group has no button, ask us and we will repromote the collateral.
+
+We promote your keys for the first time by hand, after your collateral is posted and you have told us you are ready.
+
+### Header submissions and bid adjustments
+
+[V3 header submissions](optimistic-v3.md) and [bid adjustments](bid-adjustment.md) are switched on and off separately from optimistic status:
+
+- **Header submissions** are switched off when we cannot fetch the payload for one of your headers.
+- **Bid adjustments** are switched off when an adjusted block of yours turns out to be faulty. Your submissions are still accepted, they are just no longer adjusted.
+
+Either switch goes off for all of your keys at once, and stays off until it is switched back on. Nothing switches it back on automatically, whatever the error was. This is not an optimistic demotion: nothing is held back from your collateral and your keys stay optimistic for full submissions.
+
+You get an alert in your Telegram group shortly after, one per switch, each with its own repromote button. Pressing it switches that feature back on as it was set up before it went off, e.g. a builder whose adjustments are still in testing stays in testing. As with optimistic faults, fix the cause before pressing it. If your group has no button, ask us.
 
 ### On-chain incidents
 
