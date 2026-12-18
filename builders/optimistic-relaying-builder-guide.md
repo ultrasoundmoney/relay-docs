@@ -60,7 +60,7 @@ Ultra Sound, Titan and Aestus share optimistic status with each other: the three
 
 - **A bad bid found by any of the three** makes the key pessimistic on all three relays and holds back its value from that collateral on each of them. We alert you only about bad bids found on our relay. For one found on Titan or Aestus, they are the ones to ask about it.
 - **A repromotion on any of the three** repromotes the collateral on all three. Pressing our button also clears bad bids that Titan or Aestus found under that collateral, so fix whatever caused all of them first.
-- **Collateral still counts per relay.** Today each relay counts only the collateral posted with it. Counting collateral posted once at every relay is the next step, which we will announce when it goes live.
+- **Collateral still counts per relay.** Today each relay counts only the collateral posted with it. Next, each relay will count the sum of what you posted at all three, e.g. 10 ETH with us, 20 ETH at Titan and 5 ETH at Aestus backs 35 ETH of bids on every relay. We will announce it when it goes live.
 - **Keep your keys in the same places everywhere.** When you add a key, move one to another collateral or start a new collateral, tell all three relays. If another relay reports a bad bid for one of your keys under a different collateral than the one we hold it under, we pause that collateral: all of its keys are pessimistic here until we have sorted out with you and the other relays where the key belongs.
 
 We can also pause a collateral by hand, e.g. while we look into an incident. A paused collateral backs nothing on our relay, so all of its keys are pessimistic here until we resume it. If your keys are pessimistic and you don't know why, ask us.
