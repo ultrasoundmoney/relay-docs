@@ -89,7 +89,6 @@ DehydratedSignedBidSubmissionGloas {
   blobs_bundle:         DehydratedBlobsBundle
   execution_requests:   ExecutionRequests
   signature:            BLS                         // over hash_tree_root(message), as above
-  tx_root:              Optional[bytes32]           // optional, see below
 }
 
 DehydratedBlockAccessList {
@@ -106,7 +105,6 @@ DehydratedBlobsBundle {
 ```
 
 - Transactions and blobs work as pre-ePBS [block deltas](../builders/builder-getting-started.md#block-deltas): a transaction's key is the FxHash (`u64`, little-endian) of its last 67 bytes; transactions shorter than 67 bytes are rejected.
-- `tx_root` is optional: send it as on pre-ePBS dehydrated submissions, or leave it out (SSZ: the `None` selector `0x00`; JSON: omit the field) and the relay computes it.
 - Block access list: split your EL's `blockAccessList` into its top-level RLP items. An item's key is the FxHash (`u64`, little-endian in SSZ, a decimal string in JSON) of its raw RLP bytes, header included (`FxHasher::write(item)` then `finish()`, rustc-hash 2.x). Per item, send its key in `refs` if you already sent it earlier in this slot, else `0` and append the item to `new_items`; e.g. items `A B C D` with `A`, `C` sent before → `refs: [key(A), 0, key(C), 0]`, `new_items: [B, D]`. An item whose key is `0` always goes in `new_items`. The relay reassembles `rlp_list(items in refs order)` byte-exactly, so the hash matches the payload's `block_access_list_hash`; it does not re-sort. A `0` ref without a `new_items` entry left, or `new_items` left over, is a 400.
 - Keep a per-slot set of what you sent (transaction keys, blob commitments, item keys); clear it on a new slot. The relay caches per builder pubkey for the current and previous slot; the pubkey must belong to your token.
 - Items are keyed by content, which includes block access indices: changing only the trailing payment transaction re-sends a few accounts, inserting or reordering transactions re-sends every account touched after the change.
