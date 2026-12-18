@@ -89,11 +89,13 @@ DehydratedSignedBidSubmissionGloas {
   blobs_bundle:         DehydratedBlobsBundle
   execution_requests:   ExecutionRequests
   signature:            BLS                         // over hash_tree_root(message), as above
+  tx_root:              Optional[bytes32]           // optional, see below
 }
 
 DehydratedBlockAccessList {
-  refs:       List[bytes32]  // keccak256 of each raw RLP AccountChanges item, in list order
-  new_items:  List[bytes]    // the raw items not sent yet this slot, in the same order
+  refs:       List[uint64]  // per raw RLP AccountChanges item, in list order: its key if
+                            // sent before this slot, 0 = take the next entry of new_items
+  new_items:  List[bytes]   // the raw items not sent yet this slot, in list order
 }
 
 DehydratedBlobsBundle {
@@ -103,9 +105,10 @@ DehydratedBlobsBundle {
 }
 ```
 
-- Transactions and blobs work as pre-ePBS [block deltas](../builders/builder-getting-started.md#block-deltas): a transaction's key is the FxHash (`u64`, little-endian) of its last 67 bytes; transactions shorter than 67 bytes are rejected. The gloas container has no `tx_root`.
-- Block access list: split your EL's `blockAccessList` into its top-level RLP items, send `refs` for all of them and the bytes of the unseen ones in `new_items`. The relay reassembles `rlp_list(items in refs order)` byte-exactly, so the hash matches the payload's `block_access_list_hash`; it does not re-sort.
-- Keep a per-slot set of what you sent (transaction keys, blob commitments, item hashes); clear it on a new slot. The relay caches per builder pubkey for the current and previous slot; the pubkey must belong to your token.
+- Transactions and blobs work as pre-ePBS [block deltas](../builders/builder-getting-started.md#block-deltas): a transaction's key is the FxHash (`u64`, little-endian) of its last 67 bytes; transactions shorter than 67 bytes are rejected.
+- `tx_root` is optional: send it as on pre-ePBS dehydrated submissions, or leave it out (SSZ: the `None` selector `0x00`; JSON: omit the field) and the relay computes it.
+- Block access list: split your EL's `blockAccessList` into its top-level RLP items. An item's key is the FxHash (`u64`, little-endian in SSZ, a decimal string in JSON) of its raw RLP bytes, header included (`FxHasher::write(item)` then `finish()`, rustc-hash 2.x; the same key as helix's `bal_entry_key`). Per item, send its key in `refs` if you sent it before this slot, else `0` and append the item to `new_items`. An item whose key is `0` always goes in `new_items`. The relay reassembles `rlp_list(items in refs order)` byte-exactly, so the hash matches the payload's `block_access_list_hash`; it does not re-sort. A `0` ref without a `new_items` entry left, or `new_items` left over, is a 400.
+- Keep a per-slot set of what you sent (transaction keys, blob commitments, item keys); clear it on a new slot. The relay caches per builder pubkey for the current and previous slot; the pubkey must belong to your token.
 - Items are keyed by content, which includes block access indices: changing only the trailing payment transaction re-sends a few accounts, inserting or reordering transactions re-sends every account touched after the change.
 - On a 400 `hydration: unknown …` (cache miss, e.g. after a relay restart): clear your set and resend the submission in full. Everything sent in full in the rejected submission is cached anyway.
 
