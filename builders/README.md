@@ -32,9 +32,8 @@ Auctions:
 
 Submission optimizations:
 
-- [Optimistic relaying](optimistic-relaying-builder-guide.md) — collateral-backed asynchronous simulation.
+- [Optimistic relaying](optimistic-relaying-builder-guide.md) — collateral-backed asynchronous simulation; which keys a collateral backs, what a bad bid costs, how it's shared with Titan and Aestus, and how to get back.
 - [Missed slot reimbursement](../proposers/missed-slot-reimbursement.md) — what an on-chain incident costs and who pays.
-- [Optimistic v3](optimistic-v3.md) — header-only V3 submissions (in testing).
 - [TCP submissions](tcp-submissions.md): the fastest way to submit, one persistent connection per pubkey, with v2 dehydrated submissions and merging data.
 - [Bid adjustment](bid-adjustment.md) — capture latency-driven bid delta as kickback.
 - [Top bid websocket](top-bid-websocket.md) — stream of the current top bid.
