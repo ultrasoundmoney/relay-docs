@@ -1,29 +1,57 @@
 # Rate limits
 
-We've introduced rate limits to improve the quality, reliability and fairness of the auction across the network. There are two levels of rate limiting.
+Auction throughput is scarce. In the last second of a slot, every submission we process takes time we could spend on another builder's new top bid. So we give the most room to builders whose bids compete for the top bid, and keep everyone else to a level that doesn't slow the auction down.
 
-### Unknown builders
+There are three tiers. Limits apply per relay region (RBX, VIN, TYO).
 
-By default unknown builders are subject to stricter rate limits than authenticated builders.
+| Tier | Who | Requests | Bytes per slot |
+| --- | --- | --- | --- |
+| Public | Anyone, no API token | 50 per minute per IP, burst of 5 | — |
+| Standard | ≥0.1% market share, or $500/month | 120 per minute, burst of 120 | 32 MiB |
+| Full | >1% market share | No request limit | 120 MiB |
 
-To become an authenticated builder simply [ask us to issue you an API token](https://t.me/ultrasoundrelay) and add it to your `X-Api-Token` header when sending through requests.
+Market share is your share of all mainnet blocks over the last 30 days, across all relays.
 
-### Authenticated builders
+### Public
 
-Authenticated builders are subject to a bandwidth rate limit of 60 MB per slot per region.
+Anyone can submit without an API token. Submissions are limited per IP address. That is enough to try the relay out, e.g. to check your bids are valid, but not to compete.
 
-Based on our analysis this should be more than enough for most use cases, but we'll be monitoring usage and may adjust it over time as needed.
+Dehydrated submissions and TCP submissions need an API token, so they are not available on this tier.
 
-### Managing rate limits
+### Standard
 
-To ensure you get the most out of your rate limit we recommend:
+Builders with at least 0.1% market share get an API token on the standard tier for free. Ask us on [Telegram](https://t.me/ultrasoundrelay).
 
-1. Getting an API token and authenticating your submissions
-2. Using SSZ encoding all submissions
-3. Considering implementing [dehydrated submissions](tcp-submissions.md), ideally v2 over TCP, which are more efficient and will allow for more requests per slot
-4. Ensuring your builder is set up to handle 429 (Too Many Requests) responses gracefully
-5. Testing your builder against our `hoodi` relays to avoid unnecessary usage of your bandwidth limit on `mainnet`.
+Below 0.1% you can still get standard access at $500/month. If you are serious about building, the first month is free, so you can show what your builder does before paying anything.
 
+A burst of 120 means you can send up to 120 submissions at once, e.g. in the last second of a slot, and then 2 per second as the burst refills. In practice that is a heavy slot every few slots, plus a steady stream of updates in between.
 
+### Full
 
-If you find that you need more bandwidth than the free tier, we do have a paid option available.  Please reach out to [smilingalex](https://t.me/smilingalex) or the [Ultra Sound team](https://t.me/ultrasoundrelay) for details.
+Builders with more than 1% market share get no request limit and a byte budget of 120 MiB per slot per region. The largest builders on the relay stay well within it. If you are competitive and still run into it, talk to us.
+
+### Moving between tiers
+
+We review market share once a month. A builder that crosses a threshold moves up. A builder that stays below its tier's threshold for a whole month moves down a tier, unless it pays for standard access.
+
+### Authenticating
+
+Send your API token in the `X-Api-Token` header on every submission. For TCP submissions, use the separate TCP key in the registration frame (see [tcp-submissions.md](tcp-submissions.md)).
+
+### When you hit a limit
+
+You get a `429 Too Many Requests`. When the byte budget is the limit, the response carries an `X-Rate-Limit-Reset` header with the start of the next slot in unix milliseconds. Please wait until then rather than retrying straight away: retries count against the same limits and only add load.
+
+### Getting the most out of your limits
+
+The byte budget counts bytes, not submissions, so the smaller your submissions, the more you can send. A dehydrated submission is often a tenth of the size of a full block, i.e. roughly ten times as many submissions within the same budget. We recommend:
+
+1. Getting an API token and authenticating your submissions.
+2. Using SSZ encoding for all submissions.
+3. Sending [dehydrated submissions](builder-getting-started.md#block-deltas), ideally v2 over [TCP](tcp-submissions.md).
+4. Handling 429s gracefully and respecting `X-Rate-Limit-Reset`.
+5. Testing against our `hoodi` relays rather than spending your mainnet limits.
+
+### Beyond the tiers
+
+[TYO auction](tyo-auction.md) access and [dedicated TCP access](tcp-submissions.md) are priced separately. Reach out to [smilingalex](https://t.me/smilingalex) or the [Ultra Sound team](https://t.me/ultrasoundrelay) if you need something the tiers don't cover.
