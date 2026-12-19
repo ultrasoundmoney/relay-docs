@@ -4,7 +4,7 @@
 
 1. Colocation: Locate your builder close to relays. The Ultra Sound relay is at OVH Roubaix (RBX), France, OVH Vint Hill (VIN), US, and Latitude Tokyo (TYO).
 2. Submission format: Submit your bids using SSZ (not JSON). If at all possible, use block deltas.
-3. Submission frequency: Receive an API token and bypass our free-for-all-tier rate limits. Top builders make a few thousand submissions per block landed. See [rate-limits.md](rate-limits.md).
+3. Submission frequency: Get an API token to move past the public tier's rate limits. Which tier you land in depends on your market share. Top builders make a few thousand submissions per block landed. See [rate-limits.md](rate-limits.md).
 4. Optimistic relaying: This is a massive relay-side optimization where bids are processed optimistically, skipping simulation and saving on simulation latency. Almost all builders (22 of them!) have enabled optimistic relaying with the Ultra Sound relay—it's hard to compete without. For more detail see: [optimistic-relaying-builder-guide.md](optimistic-relaying-builder-guide.md).
 5. Top bid websocket: To make competitive bids a builder needs to be aware of the auction's bid-to-beat, the top bid. We offer a websocket to efficiently keep track. Read more here: [top-bid-websocket.md](https://github.com/ultrasoundmoney/docs/blob/main/top-bid-websocket.md).
 6. Use HTTP/2 or `Connection: keep-alive` if using HTTP/1.

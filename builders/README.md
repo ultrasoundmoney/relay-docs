@@ -21,7 +21,7 @@ https://relay-builders-jp-hoodi.ultrasound.money
 Start here:
 
 - [Getting started](builder-getting-started.md) — colocation, submission format, tokens, the essentials.
-- [Rate limits](rate-limits.md) — bandwidth limits per slot per region; how to authenticate.
+- [Rate limits](rate-limits.md) — public, standard and full tiers; how to get in and how to authenticate.
 
 Auctions:
 

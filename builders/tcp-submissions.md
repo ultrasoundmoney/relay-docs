@@ -8,7 +8,7 @@ TCP submissions support everything HTTP does except non-cancellable bids, plus c
 
 - Every TCP submission is cancellable, the same as HTTP with `cancellations=true`: a newer bid replaces your previous one even if it is lower. See [floor-bid.md](floor-bid.md).
 - The sequence number in the submission header takes the place of `x-sequence`.
-- Rate limits are the same, and shared with your HTTP submissions. See [rate-limits.md](rate-limits.md).
+- TCP submissions skip the per-minute request limits, but count against the same per-slot byte budget as your HTTP submissions. See [rate-limits.md](rate-limits.md).
 
 ## Getting started
 
