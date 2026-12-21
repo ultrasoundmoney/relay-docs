@@ -29,6 +29,16 @@ The endpoint is currently only served from Tokyo. We are planning to expand it t
 
 The service is defined in [`block_stream.proto`](block_stream.proto).
 
+### Glamsterdam fields
+
+Starting at the Glamsterdam fork (mainnet epoch `505600` / slot `16179200`, Jan 26, 2027; already active on Hoodi), three additive fields are populated:
+
+- `Block.block_access_list` — raw RLP-encoded EIP-7928 block-level access list bytes.
+- `BlockHeader.block_access_list_hash` — `keccak256` hash of `block_access_list`.
+- `BlockHeader.slot_number` — hex-encoded EIP-7843 slot number.
+
+Before Glamsterdam, these three fields are empty, so clients on the previous `.proto` keep working across the fork. Under ePBS, payloads are revealed by the builder after the beacon block is proposed, so blocks arrive later in the slot than on Fulu and unrevealed slots emit no message.
+
 ## Connection settings
 
 The server accepts and sends zstd compression. Enable it if your client supports it.

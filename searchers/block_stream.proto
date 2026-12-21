@@ -13,6 +13,7 @@ message Block {
   BlockHeader header = 2;
   repeated bytes raw_txs = 3;
   repeated Withdrawal withdrawals = 4;
+  bytes block_access_list = 5;
 }
 
 message BlockHeader {
@@ -35,6 +36,8 @@ message BlockHeader {
   string nonce = 17;
   string difficulty = 18;
   string requests_hash = 19;
+  string block_access_list_hash = 20;
+  string slot_number = 21;
 }
 
 message Withdrawal {
