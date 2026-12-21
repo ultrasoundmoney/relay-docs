@@ -6,7 +6,7 @@ There are three tiers. Limits apply per relay region (RBX, VIN, TYO).
 
 | Tier | Who | Requests | Bytes per slot |
 | --- | --- | --- | --- |
-| Public | Anyone, no API token | 50 per minute per IP, burst of 5 | — |
+| Public | Anyone, with or without an API token | 50 per minute, burst of 5 per IP without a token, 50 with one | 16 MiB with a token |
 | Standard | ≥0.1% market share, or $500/month | 120 per minute, burst of 120 | 32 MiB |
 | Full | >1% market share | No request limit | 120 MiB |
 
@@ -14,9 +14,11 @@ Market share is measured over the last 30 days, across all relays, in two ways: 
 
 ### Public
 
-Anyone can submit without an API token. Submissions are limited per IP address. That is enough to try the relay out, e.g. to check your bids are valid, but not to compete.
+Anyone can submit without an API token. Submissions are then limited per IP address, with a burst of 5. That is enough to try the relay out, e.g. to check your bids are valid, but not to compete.
 
-Dehydrated submissions and TCP submissions need an API token, so they are not available on this tier.
+We recommend getting an API token even on this tier. Ask us on [Telegram](https://t.me/ultrasoundrelay). With a token, the 50 per minute are counted per token instead of per IP, the burst goes up to 50, and you can send [dehydrated submissions](builder-getting-started.md#block-deltas). A burst of 50 means you can save up a minute of submissions and spend them in a single slot, i.e. compete properly in about one slot in five. The 16 MiB byte budget fits that easily with dehydrated submissions, less so with full blocks.
+
+TCP submissions skip the per-minute request limits, so they start at the standard tier.
 
 ### Standard
 
