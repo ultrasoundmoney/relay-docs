@@ -10,7 +10,7 @@ There are three tiers. Limits apply per relay region (RBX, VIN, TYO).
 | Standard | ≥0.1% market share, or $500/month | 120 per minute, burst of 120 | 32 MiB |
 | Full | >1% market share | No request limit | 120 MiB |
 
-Market share is your share of all mainnet blocks over the last 30 days, across all relays.
+Market share is measured over the last 30 days, across all relays, in two ways: your share of all mainnet blocks, and your share of the total value those blocks paid to proposers. Whichever is higher counts. A builder that wins fewer blocks, but valuable ones, qualifies on value.
 
 ### Public
 
