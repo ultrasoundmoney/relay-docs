@@ -2,6 +2,10 @@
 
 Connect your proposer to the Ultra Sound relay to receive higher-paying blocks.
 
+These docs cover ePBS, from the Glamsterdam fork on. For the setup before the fork, see the [pre-ePBS docs](legacy/).
+
+> **Set a high trusted payment cap for us.** Clients default it to 0, which means trustless bids only. See the [connection guide](connection-guide.md#trusted-payment-cap).
+
 ## Relay URLs
 
 ```
@@ -22,10 +26,11 @@ Advanced operators can also use [direct regional connections](connection-guide.m
 
 ## Index
 
-- [Connection guide](connection-guide.md) — picking a sidecar, choosing a URL, FAQ.
+- [Connection guide](connection-guide.md) — configuring your client, choosing a URL, FAQ.
 - [OFAC](ofac.md) — how the filtered URL is maintained.
-- [get_header endpoint](get-header.md) — what to expect from `GET /eth/v1/builder/header/...` and which response codes mean what.
-- [Missed slot reimbursement](missed-slot-reimbursement.md) — what we pay if a slot is missed for a header we delivered, and how it is calculated.
+- [execution_payload_bid endpoint](execution-payload-bid.md) — what to expect from `POST /eth/v1/builder/execution_payload_bid/...` and which response codes mean what.
+- [Missed slot reimbursement](missed-slot-reimbursement.md) — what we pay if a payload is missing for a bid we delivered, and how it is calculated.
+- [Pre-ePBS docs](legacy/) — MEV-Boost, Vouch and Commit-Boost before the fork.
 
 ## Questions?
 
