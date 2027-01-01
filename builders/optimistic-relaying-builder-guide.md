@@ -22,7 +22,7 @@ Collateral for optimistic relaying must be posted to `relay.ultrasound.eth` from
 
 Every key that is relayed optimistically sits under exactly one collateral. A collateral can back a single key or many. You tell us which keys go under which collateral, and you can have more than one collateral with us.
 
-Keys under the same collateral share it. A bid is relayed optimistically when its key is optimistic and its value is at most what is available on the key's collateral: the collateral minus anything held back for bad bids (see below). A larger submission is not rejected; it is simulated before it enters the auction, like any bid from a pessimistic key.
+Keys under the same collateral share it. A bid is relayed optimistically when its key is optimistic and its value is at most what is available on the key's collateral: the collateral minus anything held back for bad bids (see below). The collateral includes what you posted for it at Titan and Aestus, see [Shared with Titan and Aestus](#shared-with-titan-and-aestus). A larger submission is not rejected; it is simulated before it enters the auction, like any bid from a pessimistic key.
 
 Consider a builder with two collaterals:
 
@@ -60,7 +60,7 @@ Ultra Sound, Titan and Aestus share optimistic status with each other: the three
 
 - **A bad bid found by any of the three** makes the key pessimistic on all three relays and holds back its value from that collateral on each of them. We alert you only about bad bids found on our relay. For one found on Titan or Aestus, they are the ones to ask about it.
 - **A repromotion on any of the three** repromotes the collateral on all three. Pressing our button also clears bad bids that Titan or Aestus found under that collateral, so fix whatever caused all of them first.
-- **Collateral still counts per relay.** Today each relay counts only the collateral posted with it. Next, each relay will count the sum of what you posted at all three, e.g. 10 ETH with us, 20 ETH at Titan and 5 ETH at Aestus backs 35 ETH of bids on every relay. We will announce it when it goes live.
+- **Collateral counts across relays.** On our relay, a collateral is worth the sum of what you posted for it at all three, e.g. 10 ETH with us, 20 ETH at Titan and 5 ETH at Aestus backs 35 ETH of bids here. This has been live on Ultra Sound since 21 December 2026. Titan and Aestus each decide when to do the same, so ask them what your collateral is worth on their relay.
 - **Keep your keys in the same places everywhere.** When you add a key, move one to another collateral or start a new collateral, tell all three relays. If another relay reports a bad bid for one of your keys under a different collateral than the one we hold it under, we pause that collateral: all of its keys are pessimistic here until we have sorted out with you and the other relays where the key belongs.
 
 We can also pause a collateral by hand, e.g. while we look into an incident. A paused collateral backs nothing on our relay, so all of its keys are pessimistic here until we resume it. If your keys are pessimistic and you don't know why, ask us.
